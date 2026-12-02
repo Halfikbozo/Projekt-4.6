@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notatnik z wyszukiwarką</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+      <div class="mb-3">
+        <label for="title" class="form-label">Tytuł</label>
+        <input type="text" id="title" class="form-control" placeholder="Wpisz tytuł">
+        <!-- NOWE: miejsce na błąd tytułu -->
+        <div class="invalid-feedback" id="title-error"></div>
+      </div>
+
+      <div class="mb-3">
+        <label for="content" class="form-label">Treść</label>
+        <textarea id="content" class="form-control" rows="4" placeholder="Wpisz treść notatki"></textarea>
+        <!-- NOWE: miejsce na błąd treści -->
+        <div class="invalid-feedback" id="content-error"></div>
+      </div>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
