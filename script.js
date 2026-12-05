@@ -42,4 +42,19 @@ $(document).ready(function () {
     }
   });
 
+    // DODANE: licznik znaków tytułu i blokada przycisku
+  function updateCounter() {
+    var length = $("#title").val().length;
+    var tooLong = length > MAX_TITLE;
+
+    $("#title-counter")
+      .text(length + " / " + MAX_TITLE)
+      .toggleClass("text-danger", tooLong);
+
+    $("#save-btn").prop("disabled", tooLong);
+  }
+
+  // DODANE: aktualizacja licznika na żywo
+  $("#title").on("input", updateCounter);
+  updateCounter();
 });
