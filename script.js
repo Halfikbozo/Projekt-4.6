@@ -1,6 +1,8 @@
 $(document).ready(function () {
 
   var MAX_TITLE = 40; // maksymalna długość tytułu
+  var notes = [];
+  var nextId = 1;
 
   // Sprawdza formularz, zwraca true gdy wszystko jest poprawne
   function validate() {
@@ -34,15 +36,51 @@ $(document).ready(function () {
     return ok;
   }
 
-  // Kliknięcie „Zapisz"
+    //wyświetlanie notatek jako kafelków
+  function renderNotes() {
+    $("#notes").empty();
+
+    notes.forEach(function (note) {
+      var tile = $("<div>").addClass("note note-" + note.category).attr("data-id", note.id);
+
+      tile.append($("<h5>").text(note.title));
+      tile.append($("<p>").addClass("note-content").text(note.content));
+      tile.append($("<button>").addClass("btn btn-sm btn-secondary me-2 edit-btn").text("Edytuj"));
+      tile.append($("<button>").addClass("btn btn-sm btn-danger delete-btn").text("Usuń"));
+
+      $("#notes").append(tile);
+    });
+  }
+
+  //usuwanie notatki
+  $("#notes").on("click", ".delete-btn", function () {
+    var id = Number($(this).closest(".note").attr("data-id"));
+
+    notes = notes.filter(function (note) {
+      return note.id !== id;
+    });
+
+    renderNotes();
+  });
+
+    // Kliknięcie „Zapisz"
   $("#save-btn").on("click", function () {
     if (validate()) {
-      // Tymczasowo: zapis dojdzie w commicie z kafelkami
-      console.log("Formularz poprawny");
+      // ZMIENIONE: dodanie notatki zamiast console.log
+      notes.push({
+        id: nextId++,
+        title: $("#title").val().trim(),
+        content: $("#content").val().trim(),
+        category: $("#category").val()
+      });
+
+      $("#title, #content").val("");
+      updateCounter();
+      renderNotes();
     }
   });
 
-    // DODANE: licznik znaków tytułu i blokada przycisku
+    //licznik znaków tytułu i blokada przycisku
   function updateCounter() {
     var length = $("#title").val().length;
     var tooLong = length > MAX_TITLE;
@@ -54,7 +92,7 @@ $(document).ready(function () {
     $("#save-btn").prop("disabled", tooLong);
   }
 
-  // DODANE: aktualizacja licznika na żywo
+  //aktualizacja licznika na żywo
   $("#title").on("input", updateCounter);
   updateCounter();
 });

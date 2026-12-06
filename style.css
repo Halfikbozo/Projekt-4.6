@@ -1,0 +1,18 @@
+.note {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.note-szkola {
+  background-color: #cfe2ff;
+}
+
+.note-dom {
+  background-color: #d1e7dd;
+}
+
+.note-praca {
+  background-color: #fff3cd;
+}
