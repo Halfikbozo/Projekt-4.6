@@ -58,6 +58,10 @@ $(document).ready(function () {
       return matchesText && matchesCategory;
     });
 
+    $("#found-counter").text(
+      "Znaleziono: " + visibleNotes.length + " z " + notes.length + " notatek"
+    );
+    
     //pętla po przefiltrowanych notatkach
     visibleNotes.forEach(function (note) {
       var tile = $("<div>").addClass("note note-" + note.category).attr("data-id", note.id);

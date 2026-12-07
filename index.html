@@ -21,7 +21,18 @@
         <div class="invalid-feedback" id="content-error"></div>
       </div>
 
-       <div class="mt-4 d-flex gap-2">
+      <div class="mb-3">
+        <label for="category" class="form-label">Kategoria</label>
+        <select id="category" class="form-select">
+          <option value="szkola">Szkoła</option>
+          <option value="dom">Dom</option>
+          <option value="praca">Praca</option>
+        </select>
+      </div>
+
+      <button type="button" id="save-btn" class="btn btn-primary">Zapisz</button>
+
+      <div class="mt-4 d-flex gap-2">
         <input type="text" id="search" class="form-control" placeholder="Szukaj w notatkach...">
         <select id="filter-category" class="form-select w-auto">
           <option value="all">Wszystkie</option>
@@ -31,12 +42,8 @@
         </select>
       </div>
 
-      <button type="button" id="save-btn" class="btn btn-primary">Zapisz</button>
+      <div id="found-counter" class="mt-2 text-muted"></div>
 
-      <div class="mt-4">
-        <input type="text" id="search" class="form-control" placeholder="Szukaj w notatkach...">
-      </div>
-      
       <div id="notes" class="mt-4"></div>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="script.js"></script>
