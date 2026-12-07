@@ -37,11 +37,23 @@ $(document).ready(function () {
     return ok;
   }
 
-    //wyświetlanie notatek jako kafelków
+  //wyświetlanie notatek jako kafelków (z filtrowaniem wyszukiwarką)
   function renderNotes() {
     $("#notes").empty();
 
-    notes.forEach(function (note) {
+    //tekst z wyszukiwarki, bez rozróżniania wielkości liter
+    var query = $("#search").val().trim().toLowerCase();
+
+    //zostają tylko notatki, w których tytule lub treści jest szukany tekst
+    var visibleNotes = notes.filter(function (note) {
+      return (
+        note.title.toLowerCase().includes(query) ||
+        note.content.toLowerCase().includes(query)
+      );
+    });
+
+    //pętla po przefiltrowanych notatkach
+    visibleNotes.forEach(function (note) {
       var tile = $("<div>").addClass("note note-" + note.category).attr("data-id", note.id);
 
       tile.append($("<h5>").text(note.title));
@@ -52,6 +64,9 @@ $(document).ready(function () {
       $("#notes").append(tile);
     });
   }
+
+  //odświeżanie listy na żywo podczas pisania w wyszukiwarce
+  $("#search").on("input", renderNotes);
 
     //usuwanie notatki (z obsługą trwającej edycji)
   $("#notes").on("click", ".delete-btn", function () {
