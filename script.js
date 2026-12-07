@@ -3,6 +3,7 @@ $(document).ready(function () {
   var MAX_TITLE = 40; // maksymalna długość tytułu
   var notes = [];
   var nextId = 1;
+  var editingId = null;
 
   // Sprawdza formularz, zwraca true gdy wszystko jest poprawne
   function validate() {
@@ -52,7 +53,7 @@ $(document).ready(function () {
     });
   }
 
-  //usuwanie notatki
+    //usuwanie notatki (z obsługą trwającej edycji)
   $("#notes").on("click", ".delete-btn", function () {
     var id = Number($(this).closest(".note").attr("data-id"));
 
@@ -60,19 +61,62 @@ $(document).ready(function () {
       return note.id !== id;
     });
 
+    if (editingId === id) {
+      editingId = null;
+      $("#title, #content").val("");
+      $("#save-btn").text("Zapisz");
+      updateCounter();
+    }
+
     renderNotes();
+  });
+
+    //wczytanie notatki do formularza
+  $("#notes").on("click", ".edit-btn", function () {
+    var id = Number($(this).closest(".note").attr("data-id"));
+
+    var note = notes.find(function (n) {
+      return n.id === id;
+    });
+
+    editingId = note.id;
+
+    $("#title").val(note.title);
+    $("#content").val(note.content);
+    $("#category").val(note.category);
+    $("#title, #content").removeClass("is-invalid");
+
+    updateCounter();
+    $("#save-btn").text("Zapisz zmiany");
   });
 
     // Kliknięcie „Zapisz"
   $("#save-btn").on("click", function () {
     if (validate()) {
-      // ZMIENIONE: dodanie notatki zamiast console.log
-      notes.push({
-        id: nextId++,
-        title: $("#title").val().trim(),
-        content: $("#content").val().trim(),
-        category: $("#category").val()
-      });
+      var title = $("#title").val().trim();
+      var content = $("#content").val().trim();
+      var category = $("#category").val();
+
+      //edycja istniejącej notatki albo dodanie nowej
+      if (editingId !== null) {
+        var note = notes.find(function (n) {
+          return n.id === editingId;
+        });
+
+        note.title = title;
+        note.content = content;
+        note.category = category;
+
+        editingId = null;
+        $("#save-btn").text("Zapisz");
+      } else {
+        notes.push({
+          id: nextId++,
+          title: title,
+          content: content,
+          category: category
+        });
+      }
 
       $("#title, #content").val("");
       updateCounter();
