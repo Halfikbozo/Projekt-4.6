@@ -41,15 +41,21 @@ $(document).ready(function () {
   function renderNotes() {
     $("#notes").empty();
 
-    //tekst z wyszukiwarki, bez rozróżniania wielkości liter
     var query = $("#search").val().trim().toLowerCase();
 
-    //zostają tylko notatki, w których tytule lub treści jest szukany tekst
+    // wybrana kategoria w filtrze
+    var selectedCategory = $("#filter-category").val();
+
+    //notatka musi pasować do tekstu ORAZ do kategorii
     var visibleNotes = notes.filter(function (note) {
-      return (
+      var matchesText =
         note.title.toLowerCase().includes(query) ||
-        note.content.toLowerCase().includes(query)
-      );
+        note.content.toLowerCase().includes(query);
+
+      var matchesCategory =
+        selectedCategory === "all" || note.category === selectedCategory;
+
+      return matchesText && matchesCategory;
     });
 
     //pętla po przefiltrowanych notatkach
@@ -68,7 +74,10 @@ $(document).ready(function () {
   //odświeżanie listy na żywo podczas pisania w wyszukiwarce
   $("#search").on("input", renderNotes);
 
-    //usuwanie notatki (z obsługą trwającej edycji)
+  //odświeżanie listy po zmianie kategorii w filtrze
+  $("#filter-category").on("change", renderNotes);
+
+  //usuwanie notatki (z obsługą trwającej edycji)
   $("#notes").on("click", ".delete-btn", function () {
     var id = Number($(this).closest(".note").attr("data-id"));
 
