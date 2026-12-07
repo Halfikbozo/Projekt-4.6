@@ -1,9 +1,9 @@
 $(document).ready(function () {
 
-  var MAX_TITLE = 40; // maksymalna długość tytułu
-  var notes = [];
-  var nextId = 1;
-  var editingId = null;
+  var MAX_TITLE = 40;   // maksymalna długość tytułu
+  var notes = [];       // lista notatek
+  var nextId = 1;       // numer kolejnej notatki
+  var editingId = null; // id edytowanej notatki (null = dodajemy nową)
 
   // Sprawdza formularz, zwraca true gdy wszystko jest poprawne
   function validate() {
@@ -37,16 +37,32 @@ $(document).ready(function () {
     return ok;
   }
 
-  //wyświetlanie notatek jako kafelków (z filtrowaniem wyszukiwarką)
+  // Licznik znaków tytułu i blokada przycisku
+  function updateCounter() {
+    var length = $("#title").val().length;
+    var tooLong = length > MAX_TITLE;
+
+    $("#title-counter")
+      .text(length + " / " + MAX_TITLE)
+      .toggleClass("text-danger", tooLong);
+
+    $("#save-btn").prop("disabled", tooLong);
+  }
+
+  $("#title").on("input", updateCounter);
+  updateCounter();
+
+  // Wyświetlanie notatek jako kafelków (z wyszukiwarką i filtrem kategorii)
   function renderNotes() {
     $("#notes").empty();
 
+    // Tekst z wyszukiwarki, bez rozróżniania wielkości liter
     var query = $("#search").val().trim().toLowerCase();
 
-    // wybrana kategoria w filtrze
+    // Wybrana kategoria w filtrze
     var selectedCategory = $("#filter-category").val();
 
-    //notatka musi pasować do tekstu ORAZ do kategorii
+    // Notatka musi pasować do tekstu ORAZ do kategorii
     var visibleNotes = notes.filter(function (note) {
       var matchesText =
         note.title.toLowerCase().includes(query) ||
@@ -58,11 +74,11 @@ $(document).ready(function () {
       return matchesText && matchesCategory;
     });
 
+    // Licznik "Znaleziono: X z Y notatek"
     $("#found-counter").text(
       "Znaleziono: " + visibleNotes.length + " z " + notes.length + " notatek"
     );
-    
-    //pętla po przefiltrowanych notatkach
+
     visibleNotes.forEach(function (note) {
       var tile = $("<div>").addClass("note note-" + note.category).attr("data-id", note.id);
 
@@ -75,13 +91,34 @@ $(document).ready(function () {
     });
   }
 
-  //odświeżanie listy na żywo podczas pisania w wyszukiwarce
+  // Odświeżanie listy na żywo
   $("#search").on("input", renderNotes);
-
-  //odświeżanie listy po zmianie kategorii w filtrze
   $("#filter-category").on("change", renderNotes);
 
-  //usuwanie notatki (z obsługą trwającej edycji)
+  // Przełączanie między formularzem a listą notatek
+  function showView(view) {
+    if (view === "form") {
+      $("#form-view").show();
+      $("#list-view").hide();
+      $("#show-form").removeClass("btn-outline-light").addClass("btn-light");
+      $("#show-list").removeClass("btn-light").addClass("btn-outline-light");
+    } else {
+      $("#form-view").hide();
+      $("#list-view").show();
+      $("#show-list").removeClass("btn-outline-light").addClass("btn-light");
+      $("#show-form").removeClass("btn-light").addClass("btn-outline-light");
+    }
+  }
+
+  $("#show-form").on("click", function () {
+    showView("form");
+  });
+
+  $("#show-list").on("click", function () {
+    showView("list");
+  });
+
+  // Usuwanie notatki (z obsługą trwającej edycji)
   $("#notes").on("click", ".delete-btn", function () {
     var id = Number($(this).closest(".note").attr("data-id"));
 
@@ -99,7 +136,7 @@ $(document).ready(function () {
     renderNotes();
   });
 
-    //wczytanie notatki do formularza
+  // Wczytanie notatki do formularza
   $("#notes").on("click", ".edit-btn", function () {
     var id = Number($(this).closest(".note").attr("data-id"));
 
@@ -116,16 +153,28 @@ $(document).ready(function () {
 
     updateCounter();
     $("#save-btn").text("Zapisz zmiany");
+
+    // Po kliknięciu "Edytuj" przechodzimy do formularza
+    showView("form");
   });
 
-    // Kliknięcie „Zapisz"
+  // Kliknięcie kafelka rozwija lub zwija treść
+  $("#notes").on("click", ".note", function (e) {
+    // Kliknięcie w przycisk "Edytuj" lub "Usuń" nie rozwija kafelka
+    if ($(e.target).closest("button").length) {
+      return;
+    }
+    $(this).find(".note-content").toggle();
+  });
+
+  // Kliknięcie „Zapisz"
   $("#save-btn").on("click", function () {
     if (validate()) {
       var title = $("#title").val().trim();
       var content = $("#content").val().trim();
       var category = $("#category").val();
 
-      //edycja istniejącej notatki albo dodanie nowej
+      // Edycja istniejącej notatki albo dodanie nowej
       if (editingId !== null) {
         var note = notes.find(function (n) {
           return n.id === editingId;
@@ -149,22 +198,14 @@ $(document).ready(function () {
       $("#title, #content").val("");
       updateCounter();
       renderNotes();
+
+      // Po zapisaniu pokazujemy listę notatek
+      showView("list");
     }
   });
 
-    //licznik znaków tytułu i blokada przycisku
-  function updateCounter() {
-    var length = $("#title").val().length;
-    var tooLong = length > MAX_TITLE;
+  // Start aplikacji
+  renderNotes();
+  showView("form");
 
-    $("#title-counter")
-      .text(length + " / " + MAX_TITLE)
-      .toggleClass("text-danger", tooLong);
-
-    $("#save-btn").prop("disabled", tooLong);
-  }
-
-  //aktualizacja licznika na żywo
-  $("#title").on("input", updateCounter);
-  updateCounter();
 });

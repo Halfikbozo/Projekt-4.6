@@ -1,8 +1,44 @@
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background-attachment: fixed;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.app {
+  max-width: 720px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.app-title {
+  color: #fff;
+  text-align: center;
+  margin-bottom: 24px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
 .note {
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.note:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
 }
 
 .note-szkola {
@@ -15,4 +51,9 @@
 
 .note-praca {
   background-color: #fff3cd;
+}
+
+.note-content {
+  display: none;
+  white-space: pre-wrap;
 }
